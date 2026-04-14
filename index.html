@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debate Phrases (Use of smartphones)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-image: radial-gradient(rgba(0,0,0,0.1) 2px, transparent 0);
+            background-size: 32px 32px;
+            background-color: #FFD700;
+        }
+        .neo-shadow { shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]; }
+        .neo-shadow-large { shadow-[15px_15px_0px_0px_rgba(0,0,0,1)]; }
+        input::placeholder { font-style: italic; opacity: 0.15; }
+        .hidden-screen { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen text-black select-none">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="min-h-screen flex flex-col items-center justify-center p-6">
+        <div class="bg-white border-[6px] border-black p-10 rounded-[40px] shadow-[15px_15px_0px_0px_rgba(0,0,0,1)] text-center max-w-xl w-full flex flex-col items-center gap-8">
+            <div class="space-y-2">
+                <div class="bg-black text-white px-4 py-1 inline-block transform -skew-x-12 font-black italic mb-2 text-sm uppercase">
+                    Academic Debate
+                </div>
+                <h1 class="text-4xl sm:text-6xl font-black leading-none tracking-tighter uppercase italic">
+                    Debate Phrases
+                    <span class="block text-[#FF6B6B] mt-2 text-2xl sm:text-3xl">(Use of smartphones)</span>
+                </h1>
+            </div>
+            
+            <div class="w-full h-2 bg-black opacity-10 rounded-full"></div>
+            
+            <p class="font-bold text-lg text-gray-700 leading-relaxed">
+                スマホ利用に関するディベートフレーズを<br>タイピングでマスターしよう！
+            </p>
+
+            <button onclick="startGame()" class="group relative flex items-center justify-center gap-4 bg-[#4ECDC4] border-4 border-black px-12 py-6 rounded-2xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all w-full sm:w-auto">
+                <span class="text-3xl font-black uppercase italic tracking-widest">Let's Start!</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 fill-black" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+
+            <div class="flex gap-4 text-xs font-black opacity-40 uppercase">
+                <span>22 Phrases</span>
+                <span>•</span>
+                <span>Audio Support</span>
+                <span>•</span>
+                <span>Typing Mode</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Play Screen -->
+    <div id="play-screen" class="min-h-screen flex flex-col items-center p-4 sm:p-8 hidden-screen">
+        <header class="w-full max-w-2xl flex justify-between items-center mb-6">
+            <div onclick="showStartScreen()" class="bg-white border-4 border-black px-4 py-1 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transform -rotate-1 cursor-pointer">
+                <h1 class="text-xl sm:text-2xl font-black tracking-tighter italic uppercase leading-none">
+                    Debate Phrases<br>
+                    <span class="text-[10px] text-[#FF6B6B]">(Use of smartphones)</span>
+                </h1>
+            </div>
+            <button id="bookmark-filter-btn" onclick="toggleViewMode()" class="flex items-center gap-2 px-4 py-2 border-4 border-black font-black transition-all bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none">
+                <span id="filter-btn-text">ALL</span>
+            </button>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full max-w-2xl h-10 bg-white border-4 border-black mb-6 overflow-hidden relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <div id="progress-bar" class="h-full bg-[#4ECDC4] transition-all duration-500 border-r-4 border-black" style="width: 0%"></div>
+            <span id="progress-text" class="absolute inset-0 flex justify-center items-center text-xs font-black italic tracking-widest">
+                PROGRESS 0 / 22
+            </span>
+        </div>
+
+        <div class="w-full max-w-2xl flex-grow flex flex-col gap-6">
+            <div id="main-card" class="relative bg-white border-4 border-black rounded-[40px] p-6 sm:p-12 flex flex-col shadow-[15px_15px_0px_0px_rgba(0,0,0,1)] transition-colors duration-300 overflow-hidden">
+                
+                <!-- Feedback Overlay -->
+                <div id="feedback-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none z-0 hidden">
+                    <div id="correct-circle" class="w-64 h-64 border-[30px] border-[#059669] rounded-full opacity-10 scale-125 animate-ping hidden"></div>
+                    <div id="wrong-cross" class="relative w-64 h-64 flex items-center justify-center opacity-10 hidden">
+                        <div class="absolute w-full h-[30px] bg-[#FF6B6B] rotate-45"></div>
+                        <div class="absolute w-full h-[30px] bg-[#FF6B6B] -rotate-45"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-start mb-8 relative z-10">
+                    <span class="bg-black text-white px-4 py-1 text-sm font-black italic transform -skew-x-12">TRANSLATE</span>
+                    <button onclick="toggleBookmark()" class="hover:scale-110 transition-transform">
+                        <svg id="bookmark-icon" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-gray-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                    </button>
+                </div>
+
+                <div class="text-center mb-10 relative z-10">
+                    <p id="question-jp" class="text-3xl sm:text-4xl font-black leading-tight tracking-tight">
+                        読み込み中...
+                    </p>
+                </div>
+
+                <div class="relative space-y-8 z-10">
+                    <div class="relative">
+                        <input
+                            id="user-input"
+                            type="text"
+                            placeholder="Type in English..."
+                            onkeydown="if(event.key === 'Enter') handleConfirm()"
+                            class="w-full bg-transparent border-b-[8px] border-black text-2xl sm:text-3xl font-black py-4 outline-none placeholder:text-gray-200 transition-colors text-black"
+                        >
+                        <div id="status-icon" class="absolute right-0 bottom-4 hidden">
+                            <!-- Icons will be injected here -->
+                        </div>
+                    </div>
+
+                    <div id="answer-reveal" class="bg-white border-4 border-black p-5 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transform rotate-1 hidden">
+                        <p class="text-xs font-black uppercase text-[#FF6B6B] mb-1 italic">Correct Answer:</p>
+                        <p id="correct-answer-text" class="text-xl sm:text-2xl font-black italic tracking-tight"></p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-5 pt-4">
+                        <button id="confirm-btn" onclick="handleConfirm()" class="flex-grow bg-black text-white px-8 py-5 rounded-xl font-black uppercase text-xl shadow-[8px_8px_0px_0px_rgba(78,205,196,1)] hover:translate-y-1 hover:shadow-none transition-all">
+                            Confirm
+                        </button>
+                        <button id="next-btn" onclick="goNext()" class="hidden flex-grow bg-[#4ECDC4] border-4 border-black px-8 py-5 rounded-xl font-black uppercase text-2xl flex items-center justify-center gap-3 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all animate-bounce">
+                            Next Phrase
+                        </button>
+                        <button id="audio-btn" onclick="playVoice()" class="hidden bg-white border-4 border-black p-5 rounded-xl hover:bg-gray-100 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-4 mt-4">
+                <button onclick="showStartScreen()" class="bg-white border-4 border-black px-6 py-4 flex items-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6"/></svg>
+                    <span class="font-black uppercase text-sm sm:text-base">Home</span>
+                </button>
+                
+                <button id="back-btn" onclick="goBack()" class="bg-white border-4 border-black px-6 py-4 flex items-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all disabled:opacity-30">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+                    <span class="font-black uppercase text-sm sm:text-base">Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const initialData = [
+            { jp: "学習に役立つ", en: "be useful for learning" },
+            { jp: "素早く情報を調べる", en: "search for information quickly" },
+            { jp: "教育用アプリを使う", en: "use educational apps" },
+            { jp: "簡単にメモを取る", en: "take notes easily" },
+            { jp: "学習効率を高める", en: "improve learning efficiency" },
+            { jp: "授業理解を助ける", en: "help students understand lessons better" },
+            { jp: "オンライン資料にアクセスする", en: "access online resources" },
+            { jp: "～の写真を撮る", en: "take pictures of ~" },
+            { jp: "後で授業を復習する", en: "review lessons later" },
+            { jp: "紙の使用を減らす", en: "reduce the use of paper" },
+            { jp: "デジタルスキルを向上させる", en: "improve digital skills" },
+            { jp: "スマホで気が散る", en: "be distracted by smartphones" },
+            { jp: "SNSに時間を使いすぎる", en: "spend too much time on social media" },
+            { jp: "授業に集中できない", en: "cannot focus on the lesson" },
+            { jp: "他の生徒の妨げになる", en: "disturb other students" },
+            { jp: "スマホ中毒になる", en: "be addicted to smartphones" },
+            { jp: "授業中にゲームをする", en: "play games during class" },
+            { jp: "学力を低下させる", en: "lower academic performance" },
+            { jp: "授業中に問題を引き起こす", en: "cause problems in class" },
+            { jp: "授業を妨げる", en: "interrupt the lesson" },
+            { jp: "対面での交流が減る", en: "have fewer face-to-face interactions" },
+            { jp: "教師が管理するのが難しい", en: "be difficult for teachers to control" }
+        ].map((item, index) => ({ ...item, id: index }));
+
+        let currentIndex = 0;
+        let bookmarks = new Set();
+        let viewMode = 'all'; // 'all' or 'bookmarks'
+        let isChecked = false;
+        let filteredItems = [...initialData];
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playCorrectSound() {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playVoice() {
+            const text = filteredItems[currentIndex].en;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const uttr = new SpeechSynthesisUtterance(text);
+                uttr.lang = 'en-US';
+                uttr.rate = 0.9;
+                window.speechSynthesis.speak(uttr);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden-screen');
+            document.getElementById('play-screen').classList.remove('hidden-screen');
+            updateFilter();
+            renderCard();
+        }
+
+        function showStartScreen() {
+            document.getElementById('start-screen').classList.remove('hidden-screen');
+            document.getElementById('play-screen').classList.add('hidden-screen');
+            currentIndex = 0;
+            isChecked = false;
+        }
+
+        function renderCard() {
+            const item = filteredItems[currentIndex];
+            if (!item) {
+                if (viewMode === 'bookmarks') {
+                    alert("ブックマークがありません");
+                    toggleViewMode();
+                }
+                return;
+            }
+
+            document.getElementById('question-jp').innerText = item.jp;
+            document.getElementById('user-input').value = "";
+            document.getElementById('user-input').disabled = false;
+            document.getElementById('user-input').className = "w-full bg-transparent border-b-[8px] border-black text-2xl sm:text-3xl font-black py-4 outline-none placeholder:text-gray-200 transition-colors text-black";
+            
+            document.getElementById('confirm-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('audio-btn').classList.add('hidden');
+            document.getElementById('answer-reveal').classList.add('hidden');
+            document.getElementById('status-icon').classList.add('hidden');
+            document.getElementById('main-card').style.backgroundColor = 'white';
+            
+            document.getElementById('feedback-overlay').classList.add('hidden');
+            document.getElementById('correct-circle').classList.add('hidden');
+            document.getElementById('wrong-cross').classList.add('hidden');
+
+            updateProgress();
+            updateBookmarkIcon();
+            
+            document.getElementById('back-btn').disabled = currentIndex === 0;
+
+            setTimeout(() => document.getElementById('user-input').focus(), 50);
+            isChecked = false;
+        }
+
+        function handleConfirm() {
+            if (isChecked) {
+                goNext();
+                return;
+            }
+
+            const input = document.getElementById('user-input').value.trim().toLowerCase().replace(/[.,?!]/g, "");
+            const answer = filteredItems[currentIndex].en.toLowerCase().replace(/[.,?!]/g, "");
+            const isCorrect = input === answer;
+
+            isChecked = true;
+            document.getElementById('user-input').disabled = true;
+            document.getElementById('confirm-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('audio-btn').classList.remove('hidden');
+            document.getElementById('status-icon').classList.remove('hidden');
+            
+            const card = document.getElementById('main-card');
+            const statusIcon = document.getElementById('status-icon');
+            const overlay = document.getElementById('feedback-overlay');
+
+            overlay.classList.remove('hidden');
+
+            if (isCorrect) {
+                playCorrectSound();
+                playVoice();
+                card.style.backgroundColor = '#E0FBEB';
+                document.getElementById('user-input').classList.add('text-[#059669]');
+                statusIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#059669]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3"/></svg>`;
+                document.getElementById('correct-circle').classList.remove('hidden');
+            } else {
+                card.style.backgroundColor = '#FEE2E2';
+                document.getElementById('user-input').classList.add('text-[#DC2626]');
+                statusIcon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-[#DC2626]" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+                document.getElementById('answer-reveal').classList.remove('hidden');
+                document.getElementById('correct-answer-text').innerText = filteredItems[currentIndex].en;
+                document.getElementById('wrong-cross').classList.remove('hidden');
+            }
+        }
+
+        function goNext() {
+            if (currentIndex < filteredItems.length - 1) {
+                currentIndex++;
+                renderCard();
+            }
+        }
+
+        function goBack() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCard();
+            }
+        }
+
+        function updateProgress() {
+            const percent = ((currentIndex + 1) / filteredItems.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = `PROGRESS ${currentIndex + 1} / ${filteredItems.length}`;
+        }
+
+        function toggleBookmark() {
+            const id = filteredItems[currentIndex].id;
+            if (bookmarks.has(id)) {
+                bookmarks.delete(id);
+            } else {
+                bookmarks.add(id);
+            }
+            updateBookmarkIcon();
+        }
+
+        function updateBookmarkIcon() {
+            const id = filteredItems[currentIndex].id;
+            const icon = document.getElementById('bookmark-icon');
+            if (bookmarks.has(id)) {
+                icon.setAttribute('fill', '#FF6B6B');
+                icon.classList.add('text-[#FF6B6B]');
+                icon.classList.remove('text-gray-200');
+            } else {
+                icon.setAttribute('fill', 'none');
+                icon.classList.remove('text-[#FF6B6B]');
+                icon.classList.add('text-gray-200');
+            }
+        }
+
+        function toggleViewMode() {
+            viewMode = viewMode === 'all' ? 'bookmarks' : 'all';
+            updateFilter();
+            currentIndex = 0;
+            
+            if (filteredItems.length === 0 && viewMode === 'bookmarks') {
+                alert("復習リストが空です");
+                viewMode = 'all';
+                updateFilter();
+            }
+            
+            renderCard();
+        }
+
+        function updateFilter() {
+            if (viewMode === 'bookmarks') {
+                filteredItems = initialData.filter(item => bookmarks.has(item.id));
+                document.getElementById('bookmark-filter-btn').classList.add('bg-[#FF6B6B]', 'text-white');
+                document.getElementById('bookmark-filter-btn').classList.remove('bg-white');
+                document.getElementById('filter-btn-text').innerText = 'REVIEW';
+            } else {
+                filteredItems = [...initialData];
+                document.getElementById('bookmark-filter-btn').classList.remove('bg-[#FF6B6B]', 'text-white');
+                document.getElementById('bookmark-filter-btn').classList.add('bg-white');
+                document.getElementById('filter-btn-text').innerText = 'ALL';
+            }
+        }
+    </script>
+</body>
+</html>
